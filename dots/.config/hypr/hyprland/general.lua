@@ -47,9 +47,10 @@ hl.config({
     },
     general = {
         -- Gaps and border
+        layout = "hy3",
         gaps_in = 4,
         gaps_out = 5,
-        gaps_workspaces = 50,
+        gaps_workspaces = 10,
 
         border_size = 1,
 
@@ -57,7 +58,7 @@ hl.config({
             active_border = "rgba(0DB7D455)",
             inactive_border = "rgba(31313600)"
         },
-        resize_on_border = true,
+        resize_on_border = false,
 
         no_focus_fallback = true,
         allow_tearing = true, -- This just allows the `immediate` window rule to work
@@ -263,7 +264,7 @@ hl.config({
         off_window_axis_events = 2,
 
         touchpad = {
-            natural_scroll = true,
+            natural_scroll = false,
             disable_while_typing = true,
             clickfinger_behavior = true,
             scroll_factor = 0.7
@@ -273,7 +274,7 @@ hl.config({
     misc = {
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
-        vrr = 0,
+        vrr = 1,
         mouse_move_enables_dpms = true,
         key_press_enables_dpms = true,
         animate_manual_resizes = false,
@@ -292,6 +293,10 @@ hl.config({
         hide_special_on_workspace_change = true
     },
 
+    debug = {
+        vfr = 1
+    },
+
     cursor = {
         zoom_factor = 1,
         zoom_rigid = false,
@@ -301,5 +306,22 @@ hl.config({
 
     xwayland = {
         force_zero_scaling = true
+    },
+
+    plugin = {
+        hyprexpo = {
+            columns = 3,
+            gap_size = 5,
+            bg_col = "rgb(000000)",
+            workspace_method = "first 1", -- [center/first] [workspace] e.g. first 1 or center m+1
+            enable_gesture = false        -- laptop touchpad, 4 fingers
+        },
+        hy3 = {
+            tab_first_window = true,
+            tabs = {
+                height = 30,
+                text_height = 16
+            }
+        }
     }
 })

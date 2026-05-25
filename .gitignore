@@ -15,3 +15,6 @@ __pycache__/
 
 # Emacs auto backup file
 *~
+
+# Hyprland auto-generated stub when reading hyprland.lua
+/dots/.config/hypr/hyprland.conf

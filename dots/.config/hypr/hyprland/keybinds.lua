@@ -1,112 +1,255 @@
+-- Translated from keybinds.conf. User's mainMod is ALT (not upstream's SUPER).
+-- Lines ending with `# [hidden]` in the .conf are preserved as Lua comments where relevant.
+-- Many upstream binds were intentionally commented out by the user; those are kept as `--` comments.
+
 require("hyprland.lib")
 require("hyprland.variables")
 if is_file_exists(HOME .. "/.config/hypr/custom/variables.lua") then
     require("custom.variables")
 end
 
-local qsScripts = "$HOME/.config/quickshell/$qsConfig/scripts"
+local qsConfig = "ii"
+local qsScripts = "$HOME/.config/quickshell/" .. qsConfig .. "/scripts"
 local hyprScripts = "$HOME/.config/hypr/hyprland/scripts"
-local qsIpcCall = "qs -c $qsConfig ipc call"
+local qsIpcCall = "qs -c " .. qsConfig .. " ipc call"
 local qsIsAlive = qsIpcCall .. " TEST_ALIVE"
 
-hl.bind("SUPER + SUPER_L", hl.dsp.global("quickshell:searchToggleRelease"), { description = "Shell: Toggle search" })
-hl.bind("SUPER + SUPER_R", hl.dsp.global("quickshell:searchToggleRelease"))
-hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd(qsIsAlive .. " || pkill fuzzel || fuzzel"))
-hl.bind("SUPER + SUPER_R", hl.dsp.exec_cmd(qsIsAlive .. " || pkill fuzzel || fuzzel"))
+--##! Shell
+-- These absolutely need to be on top, or they won't work consistently
+-- bindid = ALT, Super_L, Toggle search, global, quickshell:searchToggleRelease -- Toggle search
+-- bindid = ALT, Super_R, Toggle search, global, quickshell:searchToggleRelease -- [hidden] Toggle search
+hl.bind("ALT + Super_L",
+    hl.dsp.exec_cmd(qsIsAlive .. " || pkill fuzzel || fuzzel"),
+    { description = "Launcher (fallback)" })
+hl.bind("ALT + Super_R",
+    hl.dsp.exec_cmd(qsIsAlive .. " || pkill fuzzel || fuzzel"))
+-- binditn = ALT, catchall, global, quickshell:searchToggleReleaseInterrupt -- [hidden]
+hl.bind("CTRL + ALT_L", hl.dsp.global("quickshell:searchToggleReleaseInterrupt"))
+hl.bind("CTRL + ALT_R", hl.dsp.global("quickshell:searchToggleReleaseInterrupt"))
+hl.bind("ALT + mouse:272", hl.dsp.global("quickshell:searchToggleReleaseInterrupt"))
+hl.bind("ALT + mouse:273", hl.dsp.global("quickshell:searchToggleReleaseInterrupt"))
+hl.bind("ALT + mouse:274", hl.dsp.global("quickshell:searchToggleReleaseInterrupt"))
+hl.bind("ALT + mouse:275", hl.dsp.global("quickshell:searchToggleReleaseInterrupt"))
+hl.bind("ALT + mouse:276", hl.dsp.global("quickshell:searchToggleReleaseInterrupt"))
+hl.bind("ALT + mouse:277", hl.dsp.global("quickshell:searchToggleReleaseInterrupt"))
+hl.bind("ALT + mouse_up", hl.dsp.global("quickshell:searchToggleReleaseInterrupt"))
+hl.bind("ALT + mouse_down", hl.dsp.global("quickshell:searchToggleReleaseInterrupt"))
 
-hl.bind("SUPER_L", hl.dsp.global("quickshell:workspaceNumber"), { ignore_mods = true, transparent = true })
-hl.bind("SUPER_R", hl.dsp.global("quickshell:workspaceNumber"), { ignore_mods = true, transparent = true })
-hl.bind("SUPER_L", hl.dsp.global("quickshell:workspaceNumber"),
-    { ignore_mods = true, transparent = true, release = true })
-hl.bind("SUPER_R", hl.dsp.global("quickshell:workspaceNumber"),
-    { ignore_mods = true, transparent = true, release = true })
-hl.bind("SUPER + Tab", hl.dsp.global("quickshell:overviewWorkspacesToggle"), { description = "Shell: Toggle overview" })
-hl.bind("SUPER + V", hl.dsp.global("quickshell:overviewClipboardToggle"))
-hl.bind("SUPER + Period", hl.dsp.global("quickshell:overviewEmojiToggle"))
-hl.bind("SUPER + A", hl.dsp.global("quickshell:sidebarLeftToggle"), { description = "Shell: Toggle left sidebar" })
-hl.bind("SUPER + ALT + A", hl.dsp.global("quickshell:sidebarLeftToggleDetach"))
-hl.bind("SUPER + B", hl.dsp.global("quickshell:sidebarLeftToggle"))
-hl.bind("SUPER + O", hl.dsp.global("quickshell:sidebarLeftToggle"))
-hl.bind("SUPER + N", hl.dsp.global("quickshell:sidebarRightToggle"), { description = "Shell: Toggle right sidebar" })
-hl.bind("SUPER + Slash", hl.dsp.global("quickshell:cheatsheetToggle"), { description = "Shell: Toggle cheatsheet" })
-hl.bind("SUPER + K", hl.dsp.global("quickshell:oskToggle"), { description = "Shell: Toggle on-screen keyboard" })
-hl.bind("SUPER + M", hl.dsp.global("quickshell:mediaControlsToggle"), { description = "Shell: Toggle media controls" })
-hl.bind("SUPER + G", hl.dsp.global("quickshell:overlayToggle"), { description = "Shell: Toggle widget overlay" })
-hl.bind("CTRL + ALT + Delete", hl.dsp.global("quickshell:sessionToggle"), { description = "Shell: Toggle session menu" })
-hl.bind("SUPER + J", hl.dsp.global("quickshell:barToggle"), { description = "Shell: Toggle bar" })
-hl.bind("CTRL + ALT + Delete", hl.dsp.exec_cmd(qsIsAlive .. " || pkill wlogout || wlogout -p layer-shell"))
-hl.bind("SHIFT + SUPER + ALT + Slash", hl.dsp.exec_cmd("qs -p $HOME/.config/quickshell/$qsConfig/welcome.qml"))
+-- bindit = ,ALT_L, global, quickshell:workspaceNumber -- [hidden]
+-- bindit = ,ALT_R, global, quickshell:workspaceNumber -- [hidden]
+-- hl.bind("ALT + Tab", hl.dsp.global("quickshell:overviewWorkspacesToggle"), { description = "Toggle overview" })
+-- hl.bind("ALT + V", hl.dsp.global("quickshell:overviewClipboardToggle"), { description = "Clipboard history >> clipboard" })
+hl.bind("ALT + V", hl.dsp.exec_cmd("qs -c ii ipc call clipboardWidget toggle"),
+    { description = "Clipboard widget" })
 
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(qsIpcCall .. " brightness increment || brightnessctl s 5%+"),
+hl.bind("ALT + Period", hl.dsp.global("quickshell:overviewEmojiToggle"),
+    { description = "Emoji >> clipboard" })
+
+hl.bind("ALT + SHIFT + A", hl.dsp.global("quickshell:sidebarLeftToggle"),
+    { description = "Toggle left sidebar" })
+hl.bind("ALT + SHIFT + Semicolon", hl.dsp.global("quickshell:sidebarRightToggle"),
+    { description = "Toggle right sidebar" })
+
+-- hl.bind("ALT + B", hl.dsp.global("quickshell:sidebarLeftToggle")) -- [hidden]
+-- hl.bind("ALT + O", hl.dsp.global("quickshell:sidebarLeftToggle")) -- [hidden]
+-- hl.bind("ALT + N", hl.dsp.global("quickshell:sidebarRightToggle"), { description = "Toggle right sidebar" })
+
+hl.bind("ALT + Slash", hl.dsp.global("quickshell:cheatsheetToggle"),
+    { description = "Toggle cheatsheet" })
+hl.bind("ALT + K", hl.dsp.global("quickshell:oskToggle"),
+    { description = "Toggle on-screen keyboard" })
+hl.bind("ALT + M", hl.dsp.global("quickshell:mediaControlsToggle"),
+    { description = "Toggle media controls" })
+hl.bind("ALT + G", hl.dsp.global("quickshell:overlayToggle"),
+    { description = "Toggle overlay" })
+-- hl.bind("ALT + J", hl.dsp.global("quickshell:barToggle"), { description = "Toggle bar" })
+hl.bind("CTRL + ALT + Delete",
+    hl.dsp.exec_cmd(qsIsAlive .. " || pkill wlogout || wlogout -p layer-shell"),
+    { description = "Session menu (fallback)" })
+hl.bind("SHIFT + ALT + ALT + Slash",
+    hl.dsp.exec_cmd("qs -p ~/.config/quickshell/" .. qsConfig .. "/welcome.qml"),
+    { description = "Launch welcome app" })
+
+hl.bind("XF86MonBrightnessUp",
+    hl.dsp.exec_cmd(qsIpcCall .. " brightness increment || brightnessctl s 5%+"),
     { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(qsIpcCall .. " brightness decrement || brightnessctl s 5%-"),
+hl.bind("XF86MonBrightnessDown",
+    hl.dsp.exec_cmd(qsIpcCall .. " brightness decrement || brightnessctl s 5%-"),
     { locked = true, repeating = true })
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 1.5"),
+hl.bind("XF86AudioRaiseVolume",
+    hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 1.5"),
     { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"),
+hl.bind("XF86AudioLowerVolume",
+    hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"),
     { locked = true, repeating = true })
 
-hl.bind("CTRL + SUPER + T", hl.dsp.global("quickshell:wallpaperSelectorToggle"),
-    { description = "Shell: Change wallpaper" })
-hl.bind("CTRL + SUPER + ALT + T", hl.dsp.global("quickshell:wallpaperSelectorRandom"),
-    { description = "Shell: Random wallpaper" })
-hl.bind("CTRL + SUPER + SHIFT + D", hl.dsp.global("quickshell:toggleLightDark"),
-    { description = "Shell: Toggle light/dark mode" })
-hl.bind("CTRL + SUPER + T", hl.dsp.exec_cmd(qsIsAlive .. " || " .. qsScripts .. "/colors/switchwall.sh"))
-hl.bind("CTRL + SUPER + R", hl.dsp.exec_cmd("killall ydotool qs quickshell; qs -c $qsConfig &"),
-    { description = "Shell: Restart widgets" })
-hl.bind("CTRL + SUPER + P", hl.dsp.global("quickshell:panelFamilyCycle"), { description = "Shell: Cycle panel family" })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SINK@ toggle"), { locked = true })
+hl.bind("ALT + SHIFT + M", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SINK@ toggle"),
+    { locked = true, description = "Toggle mute" })
+hl.bind("ALT + XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SOURCE@ toggle"),
+    { locked = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SOURCE@ toggle"),
+    { locked = true })
+hl.bind("ALT + ALT + M", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SOURCE@ toggle"),
+    { locked = true, description = "Toggle mic" })
+
+hl.bind("CTRL + ALT + T",
+    hl.dsp.exec_cmd(qsIsAlive .. " || ~/.config/quickshell/" .. qsConfig .. "/scripts/colors/switchwall.sh"),
+    { description = "Change wallpaper (fallback)" })
+hl.bind("ALT + SHIFT + R",
+    hl.dsp.exec_cmd("killall ags agsv1 gjs ydotool qs quickshell; qs -c " .. qsConfig .. " &"),
+    { description = "Restart widgets" })
+
+-- hl.bind("ALT + SHIFT + W", hl.dsp.exec_cmd("~/.config/hypr/hyprland/scripts/toggle_layout.sh"),
+--     { description = "Toggle layout (hy3 <-> dwindle)" })
+-- hl.bind("ALT + SHIFT + W", hl.dsp.global("quickshell:panelFamilyCycle"),
+--     { description = "Cycle panel family" })
 
 --##! Utilities
---# Screenshot, Record, OCR, Color picker, Clipboard history
-hl.bind("SUPER + V", hl.dsp.exec_cmd(
-        qsIsAlive .. " || pkill fuzzel || cliphist list | fuzzel --match-mode fzf --dmenu | cliphist decode | wl-copy"),
-    { description = "Utilities: Clipboard history >> clipboard" })
-hl.bind("SUPER + Period", hl.dsp.exec_cmd(
-        qsIsAlive .. " || pkill fuzzel || " .. hyprScripts .. "/fuzzel-emoji.sh copy"),
-    { description = "Utilities: Emoji >> clipboard" })
-hl.bind("SUPER + SHIFT + S", hl.dsp.global("quickshell:regionScreenshot"), { description = "Utilities: Screen snip" })
-hl.bind("SUPER + SHIFT + S",
-    hl.dsp.exec_cmd(qsIsAlive .. " || pidof slurp || hyprshot --freeze --clipboard-only --mode region --silent"))
-hl.bind("SUPER + SHIFT + A", hl.dsp.global("quickshell:regionSearch"), { description = "Utilities: Google Lens" })
-hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd(qsIsAlive .. " || pidof slurp || " .. hyprScripts .. "/snip_to_search.sh"))
---# OCR
-hl.bind("SUPER + SHIFT + X", hl.dsp.global("quickshell:regionOcr"),
-    { description = "Utilities: Character recognition >> clipboard" })
-hl.bind("SUPER + SHIFT + T", hl.dsp.global("quickshell:screenTranslate"),
-    { description = "Utilities: Translate screen content" })
-hl.bind("SUPER + SHIFT + X", hl.dsp.exec_cmd(
+-- Screenshot, Record, OCR, Color picker, Clipboard history
+-- hl.bind("ALT + V", hl.dsp.exec_cmd(
+--     qsIsAlive .. " || pkill fuzzel || cliphist list | fuzzel --match-mode fzf --dmenu | cliphist decode | wl-copy"),
+--     { description = "Clipboard history >> clipboard (fallback)" })
+hl.bind("ALT + Period",
+    hl.dsp.exec_cmd(qsIsAlive .. " || pkill fuzzel || " .. hyprScripts .. "/fuzzel-emoji.sh copy"),
+    { description = "Emoji >> clipboard (fallback)" })
+hl.bind("ALT + S", hl.dsp.global("quickshell:regionScreenshot"),
+    { description = "Screen snip" })
+-- hl.bind("ALT + SHIFT + S",
+--     hl.dsp.exec_cmd(qsIsAlive .. " || pidof slurp || hyprshot --freeze --clipboard-only --mode region --silent"),
+--     { description = "Screen snip (fallback)" })
+-- hl.bind("ALT + SHIFT + A", hl.dsp.global("quickshell:regionSearch"),
+--     { description = "Google Lens" })
+-- hl.bind("ALT + SHIFT + A",
+--     hl.dsp.exec_cmd(qsIsAlive .. " || pidof slurp || " .. hyprScripts .. "/snip_to_search.sh"),
+--     { description = "Google Lens (fallback)" })
+
+-- OCR
+hl.bind("ALT + SHIFT + O", hl.dsp.global("quickshell:regionOcr"),
+    { description = "Character recognition >> clipboard" })
+hl.bind("ALT + SHIFT + X", hl.dsp.exec_cmd(
     qsIsAlive ..
     " || pidof slurp || grim -g \"$(slurp $SLURP_ARGS)\" \"/tmp/ocr_image.png\" && tesseract \"/tmp/ocr_image.png\" stdout -l $(tesseract --list-langs | awk 'NR>1{print $1}' | tr '\\\\n' '+' | sed 's/\\\\+$/\\\\n/') | wl-copy && rm \"/tmp/ocr_image.png\""
 ))
---# Color picker
-hl.bind("SUPER + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a"),
-    { description = "Utilities: Pick color #RRGGBB >> clipboard" })
---# Recording stuff
-hl.bind("SUPER + SHIFT + R", hl.dsp.global("quickshell:regionRecord"),
-    { locked = true, description = "Utilities: Record region (no sound)" })
-hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd(qsIsAlive .. " || " .. qsScripts .. "/videos/record.sh"), { locked = true })
-hl.bind("SUPER + ALT + R", hl.dsp.global("quickshell:regionRecord"), { locked = true })
-hl.bind("SUPER + ALT + R", hl.dsp.exec_cmd(qsIsAlive .. " || " .. qsScripts .. "/videos/record.sh"), { locked = true })
-hl.bind("CTRL + ALT + R", hl.dsp.exec_cmd(qsScripts .. "/videos/record.sh --fullscreen"), { locked = true })
-hl.bind("SUPER + SHIFT + ALT + R", hl.dsp.exec_cmd(qsScripts .. "/videos/record.sh --fullscreen --sound"),
-    { locked = true, description = "Utilities: Record screen (with sound)" })
---# Fullscreen screenshot
-local grimhyprctl = "grim -o \"$(hyprctl activeworkspace -j | jq -r '.monitor')\""
-hl.bind("Print", hl.dsp.exec_cmd(grimhyprctl .. " - | wl-copy"),
-    { locked = true, description = "Utilities: Screenshot >> clipboard" })
-hl.bind("CTRL + Print", hl.dsp.exec_cmd(
-    "mkdir -p $(xdg-user-dir PICTURES)/Screenshots && " ..
-    grimhyprctl .. " $(xdg-user-dir PICTURES)/Screenshots/Screenshot_\"$(date '+%Y-%m-%d_%H.%M.%S')\".png"
-), { locked = true, non_consuming = true, description = "Utilities: Screenshot >> clipboard & file" })
-hl.bind("CTRL + Print", hl.dsp.exec_cmd(grimhyprctl .. " - | wl-copy"), { locked = true, non_consuming = true })
---# AI
-hl.bind("SUPER + SHIFT + ALT + mouse:273", hl.dsp.exec_cmd(hyprScripts .. "/ai/primary-buffer-query.sh"),
-    { description = "Utilities: Generate AI summary for selected text" })
--- (requires a running ollama model)
+hl.bind("ALT + SHIFT + T", hl.dsp.exec_cmd(
+    qsIsAlive ..
+    " || pidof slurp || grim -g \"$(slurp $SLURP_ARGS)\" \"/tmp/ocr_image.png\" && tesseract \"/tmp/ocr_image.png\" stdout -l $(tesseract --list-langs | awk 'NR>1{print $1}' | tr '\\\\n' '+' | sed 's/\\\\+$/\\\\n/') | wl-copy && rm \"/tmp/ocr_image.png\""
+))
+
+-- Color picker
+hl.bind("ALT + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a"),
+    { description = "Pick color (Hex) >> clipboard" })
+-- Fullscreen screenshot
+hl.bind("Print", hl.dsp.exec_cmd("grim - | wl-copy"),
+    { locked = true, description = "Screenshot >> clipboard" })
+hl.bind("CTRL + Print",
+    hl.dsp.exec_cmd(
+        "mkdir -p $(xdg-user-dir PICTURES)/Screenshots && grim $(xdg-user-dir PICTURES)/Screenshots/Screenshot_\"$(date '+%Y-%m-%d_%H.%M.%S')\".png"
+    ),
+    { locked = true, non_consuming = true, description = "Screenshot >> clipboard & file (file)" })
+hl.bind("CTRL + Print", hl.dsp.exec_cmd("grim - | wl-copy"),
+    { locked = true, non_consuming = true })
+-- Recording stuff (all commented out by user)
+-- hl.bind("ALT + SHIFT + R", hl.dsp.global("quickshell:regionRecord"), { description = "Record region (no sound)" })
+-- hl.bind("ALT + SHIFT + R", hl.dsp.exec_cmd(qsIsAlive .. " || " .. qsScripts .. "/videos/record.sh"))
+-- hl.bind("ALT + ALT + R", hl.dsp.global("quickshell:regionRecord"))
+-- hl.bind("ALT + ALT + R", hl.dsp.exec_cmd(qsIsAlive .. " || " .. qsScripts .. "/videos/record.sh"))
+-- hl.bind("CTRL + ALT + R", hl.dsp.exec_cmd(qsScripts .. "/videos/record.sh --fullscreen"))
+-- hl.bind("ALT + SHIFT + ALT + R", hl.dsp.exec_cmd(qsScripts .. "/videos/record.sh --fullscreen --sound"),
+--     { description = "Record screen (with sound)" })
+-- AI
+-- hl.bind("ALT + SHIFT + ALT + mouse:273", hl.dsp.exec_cmd(hyprScripts .. "/ai/primary-buffer-query.sh"),
+--     { description = "AI summary for selected text" })
+
+--#!
+--##! Window
+-- Focusing
+hl.bind("ALT + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Move" })
+hl.bind("ALT + mouse:274", hl.dsp.window.drag(), { mouse = true })
+hl.bind("ALT + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize" })
+--/# bind = ALT, ←/↑/→/↓,, -- Focus in direction
+-- hl.bind("ALT + BracketLeft", hl.dsp.focus({ direction = "l" })) -- [hidden]
+-- hl.bind("ALT + BracketRight", hl.dsp.focus({ direction = "r" })) -- [hidden]
+--/# bind = ALT+SHIFT, ←/↑/→/↓,, -- Move in direction
+hl.bind("ALT + F4", hl.dsp.window.close(), { description = "Close (Windows)" })
+hl.bind("ALT + Q", hl.dsp.window.close(), { description = "Close" })
+-- hl.bind("ALT + SHIFT + ALT + Q", hl.dsp.exec_cmd("hyprctl kill"), { description = "Forcefully zap a window" })
+
+-- Window split ratio
+--/# binde = ALT, ;/',, -- Adjust split ratio
+hl.bind("ALT + Semicolon", hl.dsp.layout("splitratio -0.1"), { repeating = true })
+hl.bind("ALT + Apostrophe", hl.dsp.layout("splitratio +0.1"), { repeating = true })
+-- hl.bind("ALT + ALT + F", hl.dsp.window.fullscreen_state({ internal = 0, client = 3, action = "toggle" }),
+--     { description = "Fullscreen spoof" })
+hl.bind("ALT + P", hl.dsp.window.pin(), { description = "Pin" })
+
+--/# bind = ALT+ALT, Hash,, -- Send to workspace # (1, 2, 3,...)
+
+--# #/# bind = ALT+SHIFT, Scroll ↑/↓,, -- Send to workspace left/right
+hl.bind("ALT + ALT + mouse_down", hl.dsp.window.move({ workspace = "-1" }))
+hl.bind("ALT + ALT + mouse_up", hl.dsp.window.move({ workspace = "+1" }))
+
+-- hl.bind("ALT + ALT + S",
+--     hl.dsp.window.move({ workspace = "special:special", follow = false }), { description = "Send to scratchpad" })
+
+-- hl.bind("CTRL + ALT + S", hl.dsp.workspace.toggle_special("special")) -- [hidden]
+
+--##! Workspace
+
+--/# bind = CTRL+ALT, ←/→,, -- Focus left/right
+hl.bind("CTRL + ALT + Right", hl.dsp.focus({ workspace = "r+1" }))
+hl.bind("CTRL + ALT + Left", hl.dsp.focus({ workspace = "r-1" }))
+--/# bind = CTRL+ALT+ALT, ←/→,, -- [hidden] Focus busy left/right
+hl.bind("CTRL + ALT + ALT + Right", hl.dsp.focus({ workspace = "m+1" }))
+hl.bind("CTRL + ALT + ALT + Left", hl.dsp.focus({ workspace = "m-1" }))
+--/# bind = ALT, Page_↑/↓,, -- Focus left/right
+hl.bind("ALT + Page_Down", hl.dsp.focus({ workspace = "+1" }))
+hl.bind("ALT + Page_Up", hl.dsp.focus({ workspace = "-1" }))
+hl.bind("CTRL + ALT + Page_Down", hl.dsp.focus({ workspace = "r+1" }))
+hl.bind("CTRL + ALT + Page_Up", hl.dsp.focus({ workspace = "r-1" }))
+--/# bind = ALT, Scroll ↑/↓,, -- Focus left/right
+hl.bind("ALT + mouse_up", hl.dsp.focus({ workspace = "+1" }))
+hl.bind("ALT + mouse_down", hl.dsp.focus({ workspace = "-1" }))
+hl.bind("CTRL + ALT + mouse_up", hl.dsp.focus({ workspace = "r+1" }))
+hl.bind("CTRL + ALT + mouse_down", hl.dsp.focus({ workspace = "r-1" }))
+-- Special (commented out by user)
+-- hl.bind("ALT + S", hl.dsp.workspace.toggle_special("special"), { description = "Toggle scratchpad" })
+-- hl.bind("ALT + mouse:275", hl.dsp.workspace.toggle_special("special"))
+-- hl.bind("CTRL + ALT + BracketLeft", hl.dsp.focus({ workspace = "-1" }))
+-- hl.bind("CTRL + ALT + BracketRight", hl.dsp.focus({ workspace = "+1" }))
+-- hl.bind("CTRL + ALT + Up", hl.dsp.focus({ workspace = "r-5" }))
+-- hl.bind("CTRL + ALT + Down", hl.dsp.focus({ workspace = "r+5" }))
+
+--##! Virtual machines
+-- (User commented out the VM submap toggle binds in keybinds.conf)
+-- hl.bind("ALT + ALT + F1", ...)
+
+--#!
+-- Testing
+hl.bind("ALT + ALT + F11",
+    hl.dsp.exec_cmd(
+        "bash -c 'RANDOM_IMAGE=$(find ~/Pictures -type f | grep -v -i \"nipple\" | grep -v -i \"pussy\" | shuf -n 1); ACTION=$(notify-send \"Test notification with body image\" \"This notification should contain your user account <b>image</b> and <a href=\\\"https://discord.com/app\\\">Discord</a> <b>icon</b>. Oh and here is a random image in your Pictures folder: <img src=\\\"$RANDOM_IMAGE\\\" alt=\\\"Testing image\\\"/>\" -a \"Hyprland keybind\" -p -h \"string:image-path:/var/lib/AccountsService/icons/$USER\" -t 6000 -i \"discord\" -A \"openImage=Profile image\" -A \"action2=Open the random image\" -A \"action3=Useless button\"); [[ $ACTION == *openImage ]] && xdg-open \"/var/lib/AccountsService/icons/$USER\"; [[ $ACTION == *action2 ]] && xdg-open \"$RANDOM_IMAGE\"'"
+    )
+)
+hl.bind("ALT + ALT + F12",
+    hl.dsp.exec_cmd(
+        "bash -c 'RANDOM_IMAGE=$(find ~/Pictures -type f | grep -v -i \"nipple\" | grep -v -i \"pussy\" | shuf -n 1); ACTION=$(notify-send \"Test notification\" \"This notification should contain a random image in your <b>Pictures</b> folder and <a href=\\\"https://discord.com/app\\\">Discord</a> <b>icon</b>.\\n<i>Flick right to dismiss!</i>\" -a \"Discord (fake)\" -p -h \"string:image-path:$RANDOM_IMAGE\" -t 6000 -i \"discord\" -A \"openImage=Profile image\" -A \"action2=Useless button\"); [[ $ACTION == *openImage ]] && xdg-open \"/var/lib/AccountsService/icons/$USER\"'"
+    )
+)
+hl.bind("ALT + ALT + Equal",
+    hl.dsp.exec_cmd("notify-send \"Urgent notification\" \"Ah hell no\" -u critical -a 'Hyprland keybind'"))
+
+--##! Session
+hl.bind("CTRL + ALT + L", hl.dsp.exec_cmd("loginctl lock-session"),
+    { description = "Lock" })
+hl.bind("CTRL + ALT + H", hl.dsp.exec_cmd("systemctl suspend || loginctl suspend"),
+    { locked = true, description = "Suspend system" })
+-- hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("systemctl suspend || loginctl suspend"), { locked = true }) -- [hidden] Suspend when laptop lid closed
+-- hl.bind("CTRL + SHIFT + ALT + ALT + Delete", hl.dsp.exec_cmd("systemctl poweroff || loginctl poweroff"),
+--     { description = "Shutdown" }) -- [hidden] Power off
 
 --##! Screen
---# Zoom
+-- Zoom
 local function zoomfunction(value)
     local zoomvalue = hl.get_config("cursor:zoom_factor")
     if (zoomvalue + value) > 3.0 then
@@ -117,243 +260,69 @@ local function zoomfunction(value)
         hl.config({ cursor = { zoom_factor = zoomvalue + value } })
     end
 end
-hl.bind("SUPER + Minus", function() zoomfunction(-0.3) end, { repeating = true, description = "Screen: Zoom out" })
-hl.bind("SUPER + Equal", function() zoomfunction(0.3) end, { repeating = true, description = "Screen: Zoom in" })
-
---# Zoom with keypad
-hl.bind("SUPER + code:82", function() zoomfunction(-0.3) end, { repeating = true })
-hl.bind("SUPER + code:86", function() zoomfunction(0.3) end, { repeating = true })
+hl.bind("ALT + Minus", hl.dsp.exec_cmd(qsIpcCall .. " zoom zoomOut"),
+    { repeating = true, description = "Zoom out" })
+hl.bind("ALT + Equal", hl.dsp.exec_cmd(qsIpcCall .. " zoom zoomIn"),
+    { repeating = true, description = "Zoom in" })
+hl.bind("ALT + Minus",
+    hl.dsp.exec_cmd(qsIsAlive .. " || ~/.config/hypr/hyprland/scripts/zoom.sh decrease 0.1"),
+    { repeating = true })
+hl.bind("ALT + Equal",
+    hl.dsp.exec_cmd(qsIsAlive .. " || ~/.config/hypr/hyprland/scripts/zoom.sh increase 0.1"),
+    { repeating = true })
+-- Zoom with keypad
+hl.bind("ALT + code:82", hl.dsp.exec_cmd(qsIpcCall .. " zoom zoomOut"), { repeating = true })
+hl.bind("ALT + code:86", hl.dsp.exec_cmd(qsIpcCall .. " zoom zoomIn"), { repeating = true })
+hl.bind("ALT + code:82",
+    hl.dsp.exec_cmd(qsIsAlive .. " || ~/.config/hypr/hyprland/scripts/zoom.sh decrease 0.1"),
+    { repeating = true })
+hl.bind("ALT + code:86",
+    hl.dsp.exec_cmd(qsIsAlive .. " || ~/.config/hypr/hyprland/scripts/zoom.sh increase 0.1"),
+    { repeating = true })
 
 --##! Media
-local mediaNextCommand =
-"playerctl next || playerctl position `bc <<< \"100 * $(playerctl metadata mpris:length) / 1000000 / 100\"`"
-hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd(mediaNextCommand), { locked = true, description = "Media: Next track" })
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd(mediaNextCommand), { locked = true })
-hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
-hl.bind("SUPER + SHIFT + ALT + mouse:275", hl.dsp.exec_cmd("playerctl previous"))
-hl.bind("SUPER + SHIFT + ALT + mouse:276", hl.dsp.exec_cmd(mediaNextCommand))
-hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("playerctl previous"),
-    { locked = true, description = "Media: Previous track" })
-hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("playerctl play-pause"),
-    { locked = true, description = "Media: Play/pause media" })
-hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SINK@ toggle"), { locked = true })
-hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SINK@ toggle"),
-    { locked = true, description = "Media: Toggle mute" })
-hl.bind("ALT + XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SOURCE@ toggle"), { locked = true })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SOURCE@ toggle"), { locked = true })
-hl.bind("SUPER + ALT + M", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SOURCE@ toggle"),
-    { locked = true, description = "Media: Toggle mic" })
-
---#!
---##! Window
---# Focusing
-hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Window: Move" })
-hl.bind("SUPER + mouse:274", hl.dsp.window.drag(), { mouse = true })
-hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Window: Resize" })
---#/# bind = SUPER + ←/↑/→/↓,, -- Focus in direction
-for i = 1, 4 do
-    local arrowkey = { "Left", "Right", "Up", "Down" }
-    local focusdir = { "l", "r", "u", "d" }
-    hl.bind("SUPER + " .. arrowkey[i], hl.dsp.focus({ direction = focusdir[i] }),
-        { description = "Window: Focus " .. arrowkey[i] })
-end
-for i = 1, 2 do
-    local arrowkey = { "BracketLeft", "BracketRight" }
-    local focusdir = { "l", "r" }
-    hl.bind("SUPER + " .. arrowkey[i], hl.dsp.focus({ direction = focusdir[i] }))
-end
---#/# bind = SUPER + SHIFT, ←/↑/→/↓,, -- Move in direction
-for i = 1, 4 do
-    local arrowkey = { "Left", "Right", "Up", "Down" }
-    local focusdir = { "l", "r", "u", "d" }
-    hl.bind("SUPER + SHIFT + " .. arrowkey[i], hl.dsp.window.move({ direction = focusdir[i] }),
-        { description = "Window: Move " .. arrowkey[i] })
-end
-
-hl.bind("ALT + F4",
-    function()
-        hl.exec_cmd(
-            "notify-send \"Wrong close keybind\" \"Super+Q to close. Use Alt+F4 for Windows VMs\" -a Hyprland")
-    end,
-    { non_consuming = true })
-hl.bind("SUPER + Q", hl.dsp.window.close(), { description = "Window: Close" })
-hl.bind("SUPER + SHIFT + ALT + Q", hl.dsp.exec_cmd("hyprctl kill"), { description = "Window: Forcefully zap a window" })
-
---# Window split ratio
---#/# binde = SUPER, ;/',, -- Adjust split ratio
-hl.bind("SUPER + Semicolon", hl.dsp.layout("splitratio -0.1"), { repeating = true })
-hl.bind("SUPER + Apostrophe", hl.dsp.layout("splitratio +0.1"), { repeating = true })
---# Positioning mode
-hl.bind("SUPER + ALT + Space", hl.dsp.window.float({ action = "toggle" }), { description = "Window: Float/Tile" })
-hl.bind("SUPER + D", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }),
-    { description = "Window: Maximize" })
-hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }),
-    { description = "Window: Fullscreen" })
-hl.bind("SUPER + ALT + F", hl.dsp.window.fullscreen_state({ internal = 0, client = 3, action = "toggle" }),
-    { description = "Window: Fullscreen spoof" })
-hl.bind("SUPER + P", hl.dsp.window.pin(), { description = "Window: Pin" })
-
---#/# bind = SUPER+ALT, Hash,, -- Send to workspace -- (1, 2, 3,...)
-for i = 1, 10 do
-    hl.bind("SUPER + ALT + " .. (i % 10), function()
-        hl.dispatch(hl.dsp.window.move({ workspace = workspace_in_group(i), follow = false }))
-    end, { description = "Window: Send to workspace " .. i })
-end
---# We also use raw keycodes because some keyboard layouts register number keys as different chars. The codes can be verified with `wev`
-for i = 1, 10 do
-    local numberkey = { 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 }
-    hl.bind("SUPER + ALT + code:" .. numberkey[i], function()
-        hl.dispatch(hl.dsp.window.move({ workspace = workspace_in_group(i), follow = false }))
-    end)
-end
---# keypad numbers
-for i = 1, 10 do
-    local numpadkey = { 87, 88, 89, 83, 84, 85, 79, 80, 81, 90 }
-    hl.bind("SUPER + ALT + code:" .. numpadkey[i], function()
-        hl.dispatch(hl.dsp.window.move({ workspace = workspace_in_group(i), follow = false }))
-    end)
-end
-
---# #/# bind = SUPER+SHIFT, Scroll ↑/↓,, -- Send to workspace left/right
-for i = 1, 4 do
-    local key = { "SUPER + SHIFT + mouse_", "SUPER + ALT + mouse_" }
-    local keycombos = { key[1] .. "down", key[1] .. "up", key[2] .. "down", key[2] .. "up" }
-    local prefix = { "r-", "r+", "r-", "r+" }
-    hl.bind(keycombos[i], hl.dsp.window.move({ workspace = prefix[i] .. "1" }))
-end
-
---#/# bind = SUPER+SHIFT, Page_↑/↓,, -- Send to workspace left/right
-for i = 1, 2 do
-    local keydirs = { "Up", "Down" }
-    local prefix = { "r-", "r+" }
-    local descdir = { "left", "right" }
-    hl.bind("SUPER + SHIFT + Page_" .. keydirs[i], hl.dsp.window.move({ workspace = prefix[i] .. "1" }), {description = "Window: Send to workspace " .. descdir[i]})
-end
-for i = 1, 4 do
-    local key = { "SUPER + ALT + Page_", "CTRL + SUPER + SHIFT + " }
-    local keycombos = { key[1] .. "down", key[1] .. "up", key[2] .. "Right", key[2] .. "Left" }
-    local prefix = { "r+", "r-", "r+", "r-" }
-    hl.bind(keycombos[i], hl.dsp.window.move({ workspace = prefix[i] .. "1" })) -- # [hidden]
-end
-
-hl.bind("SUPER + ALT + S",
-    hl.dsp.window.move({ workspace = "special:special", follow = false }), { description = "Window: Send to scratchpad" })
-hl.bind("CTRL + SUPER + S", hl.dsp.workspace.toggle_special("special"))
-
---##! Workspace
---# Switching
---#/# bind = SUPER, Hash,, -- Focus workspace -- (1, 2, 3,...)
-for i = 1, 10 do
-    hl.bind("SUPER + " .. (i % 10), function()
-        hl.dispatch(hl.dsp.focus({ workspace = workspace_in_group(i) }))
-    end, { description = "Workspace: Focus " .. i })
-end
---# We also use raw keycodes because some keyboard layouts register number keys as different chars. The codes can be verified with `wev`
-for i = 1, 10 do
-    local numberkey = { 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 }
-    hl.bind("SUPER + code:" .. numberkey[i], function()
-        hl.dispatch(hl.dsp.focus({ workspace = workspace_in_group(i) }))
-    end)
-end
---# keypad numbers
-for i = 1, 10 do
-    local numpadkey = { 87, 88, 89, 83, 84, 85, 79, 80, 81, 90 }
-    hl.bind("SUPER + code:" .. numpadkey[i], function()
-        hl.dispatch(hl.dsp.focus({ workspace = workspace_in_group(i) }))
-    end)
-end
-
---#/# bind = CTRL+SUPER, ←/→,, -- Focus left/right
---#/# bind = CTRL+SUPER+ALT, ←/→,, -- # [hidden] Focus busy left/right
-for i = 1, 2 do
-    local keys = { "Left", "Right" }
-    local prefix = { "r-", "r+" }
-    local descdir = { "left", "right" }
-    hl.bind("CTRL + SUPER + " .. keys[i], hl.dsp.focus({ workspace = prefix[i] .. "1" }), {description = "Workspace: Focus " .. descdir[i]})
-end
-for i = 1, 2 do
-    local keys = { "Left", "Right" }
-    local prefix = { "m-", "m+" }
-    hl.bind("CTRL + SUPER + ALT + " .. keys[i], hl.dsp.focus({ workspace = prefix[i] .. "1" }))
-end
---#/# bind = SUPER, Page_↑/↓,, -- Focus left/right
-for i = 1, 4 do
-    local key = { "SUPER + Page_Down", "SUPER + Page_Up" }
-    local keycombos = { key[1], key[2], "CTRL + " .. key[1], "CTRL + " .. key[2] }
-    local prefix = { "r+", "r-", "r+", "r-" }
-    hl.bind(keycombos[i], hl.dsp.focus({ workspace = prefix[i] .. "1" }))
-end
---#/# bind = SUPER, Scroll ↑/↓,, -- Focus left/right
-for i = 1, 4 do
-    local key = { "SUPER + mouse_up", "SUPER + mouse_down" }
-    local keycombos = { key[1], key[2], "CTRL + " .. key[1], "CTRL + " .. key[2] }
-    local prefix = { "+", "-", "r+", "r-" }
-    hl.bind(keycombos[i], hl.dsp.focus({ workspace = prefix[i] .. "1" }))
-end
---## Special
-hl.bind("SUPER + S", hl.dsp.workspace.toggle_special("special"), { description = "Workspace: Toggle scratchpad" })
-hl.bind("SUPER + mouse:275", hl.dsp.workspace.toggle_special("special"))
-for i = 1, 4 do
-    local key = { "BracketLeft", "BracketRight", "Up", "Down" }
-    local prefix = { "-1", "+1", "r-5", "r+5" }
-    hl.bind("CTRL + SUPER + " .. key[i], hl.dsp.focus({ workspace = prefix[i] }))
-end
-
---##! Virtual machines
-hl.define_submap("virtual-machine", function()
-    hl.bind("SUPER + ALT + F1", function()
-        local currentsubmap = hl.get_current_submap()
-        if currentsubmap == "virtual-machine" then
-            hl.dispatch(hl.dsp.exec_cmd(
-                "notify-send 'Exited Virtual Machine submap' 'Keybinds re-enabled' -a 'Hyprland'"))
-            hl.dispatch(hl.dsp.submap("reset"))
-        elseif currentsubmap == "" then
-            hl.dispatch(hl.dsp.exec_cmd(
-                "notify-send 'Entered Virtual Machine submap' 'Keybinds disabled. hit SUPER+ALT+F1 to escape' -a 'Hyprland'"))
-            hl.dispatch(hl.dsp.submap("virtual-machine"))
-        end
-    end, { submap_universal = true })
-end)
-
-
---#!
---# Testing
-hl.bind("SUPER + ALT + F11",
+hl.bind("ALT + SHIFT + N",
     hl.dsp.exec_cmd(
-        "bash -c 'RANDOM_IMAGE=$(find ~/Pictures -type f | shuf -n 1); ACTION=$(notify-send \"Test notification with body image\" \"This notification should contain your user account <b>image</b> and <a href=\\\"https://discord.com/app\\\">Discord</a> <b>icon</b>. Oh and here is a random image in your Pictures folder: <img src=\\\"$RANDOM_IMAGE\\\" alt=\\\"Testing image\\\"/>\" -a \"Hyprland\" -p -h \"string:image-path:/var/lib/AccountsService/icons/$USER\" -t 6000 -i \"discord\" -A \"openImage=Profile image\" -A \"action2=Open the random image\" -A \"action3=Useless button\"); [[ $ACTION == *openImage ]] && xdg-open \"/var/lib/AccountsService/icons/$USER\"; [[ $ACTION == *action2 ]] && xdg-open \"$RANDOM_IMAGE\"'")
-) -- # [hidden]
-hl.bind("SUPER + ALT + F12",
-    hl.dsp.exec_cmd(
-        "bash -c 'RANDOM_IMAGE=$(find ~/Pictures -type f | shuf -n 1); ACTION=$(notify-send \"Test notification\" \"This notification should contain a random image in your <b>Pictures</b> folder and <a href=\\\"https://discord.com/app\\\">Discord</a> <b>icon</b>.\n<i>Flick right to dismiss!</i>\" -a \"Discord (fake)\" -p -h \"string:image-path:$RANDOM_IMAGE\" -t 6000 -i \"discord\" -A \"openImage=Profile image\" -A \"action2=Useless button\"); [[ $ACTION == *openImage ]] && xdg-open \"/var/lib/AccountsService/icons/$USER\"'")
-)                                                                                                        -- # [hidden]
-hl.bind("SUPER + ALT + Equal",
-    hl.dsp.exec_cmd("notify-send 'Urgent notification' 'Ah hell no' -u critical -a 'Hyprland keybind'")) -- # [hidden]
-
---##! Session
-hl.bind("SUPER + L", hl.dsp.exec_cmd("loginctl lock-session"), { description = "Session: Lock" })
-hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("systemctl suspend || loginctl suspend"),
-    { locked = true, description = "Session: Sleep" }) -- Sleep
--- hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("systemctl suspend || loginctl suspend"), {locked = true} ) -- # [hidden] Suspend when laptop lid is closed, uncomment if for whatever reason it's not the default behavior
-
-hl.bind("CTRL + SHIFT + ALT + SUPER + Delete", hl.dsp.exec_cmd("systemctl poweroff || loginctl poweroff"),
-    { description = "Session: Shut down" }) -- # [hidden] Power off
-
+        "playerctl next || playerctl position `bc <<< \"100 * $(playerctl metadata mpris:length) / 1000000 / 100\"`"),
+    { locked = true, description = "Next track" })
+-- hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next || playerctl position `bc <<< \"100 * $(playerctl metadata mpris:length) / 1000000 / 100\"`"), { locked = true })
+-- hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+-- hl.bind("ALT + SHIFT + ALT + mouse:275", hl.dsp.exec_cmd("playerctl previous"))
+-- hl.bind("ALT + SHIFT + ALT + mouse:276", hl.dsp.exec_cmd("playerctl next || playerctl position `bc <<< \"100 * $(playerctl metadata mpris:length) / 1000000 / 100\"`"))
+-- hl.bind("ALT + SHIFT + B", hl.dsp.exec_cmd("playerctl previous"), { locked = true, description = "Previous track" })
+-- hl.bind("ALT + SHIFT + P", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "Play/pause media" })
+-- hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+-- hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 
 --##! Apps
-hl.bind("SUPER + Return", hl.dsp.exec_cmd(terminal), { description = "App: Terminal" })
-hl.bind("SUPER + T", hl.dsp.exec_cmd(terminal))
-hl.bind("CTRL + ALT + T", hl.dsp.exec_cmd(terminal))
-hl.bind("SUPER + E", hl.dsp.exec_cmd(fileManager), { description = "App: File manager" })
-hl.bind("SUPER + W", hl.dsp.exec_cmd(browser), { description = "App: Browser" })
-hl.bind("SUPER + C", hl.dsp.exec_cmd(codeEditor), { description = "App: Code editor" })
-hl.bind("CTRL + SUPER + SHIFT + ALT + W", hl.dsp.exec_cmd(officeSoftware), { description = "App: Office software" })
-hl.bind("SUPER + X", hl.dsp.exec_cmd(textEditor), { description = "App: Text editor" })
-hl.bind("CTRL + SUPER + V", hl.dsp.exec_cmd(volumeMixer), { description = "App: Volume mixer" })
-hl.bind("SUPER + I", hl.dsp.exec_cmd(settingsApp), { description = "App: Settings app" })
-hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd(taskManager), { description = "App: Task manager" })
+hl.bind("ALT + Return", hl.dsp.exec_cmd("${TERMINAL}"))
+-- hl.bind("ALT + T", hl.dsp.exec_cmd("~/.config/hypr/hyprland/scripts/launch_first_available.sh \"${TERMINAL}\" \"alacritty\" \"wezterm\" \"konsole\" \"kgx\" \"uxterm\" \"xterm\"")) -- [hidden] (terminal) (alt)
+-- hl.bind("CTRL + ALT + T", hl.dsp.exec_cmd("~/.config/hypr/hyprland/scripts/launch_first_available.sh \"${TERMINAL}\" \"alacritty\" \"wezterm\" \"konsole\" \"kgx\" \"uxterm\" \"xterm\"")) -- [hidden] (terminal) (for Ubuntu people)
+hl.bind("ALT + N",
+    hl.dsp.exec_cmd(
+        "~/.config/hypr/hyprland/scripts/launch_first_available.sh \"dolphin\" \"nautilus\" \"nemo\" \"thunar\" \"${TERMINAL}\" \"alacritty zsh -c yazi\""),
+    { description = "File manager" })
+-- hl.bind("ALT + W", hl.dsp.exec_cmd("~/.config/hypr/hyprland/scripts/launch_first_available.sh \"google-chrome-stable\" \"zen-browser\" \"firefox\" \"brave\" \"chromium\" \"microsoft-edge-stable\" \"opera\" \"librewolf\""), { description = "Browser" })
+-- hl.bind("ALT + C", hl.dsp.exec_cmd("..."), { description = "Code editor" })
+hl.bind("CTRL + ALT + SHIFT + ALT + W",
+    hl.dsp.exec_cmd(
+        "~/.config/hypr/hyprland/scripts/launch_first_available.sh \"wps\" \"onlyoffice-desktopeditors\" \"libreoffice\""),
+    { description = "Office software" })
+-- hl.bind("ALT + X", hl.dsp.exec_cmd("~/.config/hypr/hyprland/scripts/launch_first_available.sh \"kate\" \"gnome-text-editor\" \"emacs\" \"neovim\""), { description = "Text editor" })
+hl.bind("CTRL + ALT + V",
+    hl.dsp.exec_cmd("~/.config/hypr/hyprland/scripts/launch_first_available.sh \"pavucontrol-qt\" \"pavucontrol\""),
+    { description = "Volume mixer" })
+hl.bind("ALT + I",
+    hl.dsp.exec_cmd(
+        "XDG_CURRENT_DESKTOP=gnome ~/.config/hypr/hyprland/scripts/launch_first_available.sh \"qs -p ~/.config/quickshell/" ..
+        qsConfig ..
+        "/settings.qml\" \"systemsettings\" \"gnome-control-center\" \"better-control\""),
+    { description = "Settings app" })
+hl.bind("CTRL + SHIFT + Escape",
+    hl.dsp.exec_cmd(
+        "~/.config/hypr/hyprland/scripts/launch_first_available.sh \"gnome-system-monitor\" \"plasma-systemmonitor --page-name Processes\" \"command -v btop && alacritty zsh -c btop\""),
+    { description = "Task manager" })
 
---# Cursed stuff
---## Make window not amogus large
-hl.bind("CTRL + SUPER + Backslash", hl.dsp.window.resize({ x = 640, y = 480, "exact" }))
+-- Cursed stuff
+-- Make window not amogus large
+hl.bind("CTRL + ALT + Backslash", hl.dsp.window.resize({ x = 640, y = 480, "exact" }))
