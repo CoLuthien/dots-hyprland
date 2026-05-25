@@ -16,7 +16,7 @@ hl.bind("CTRL+SUPER+ALT+Slash", hl.dsp.exec_cmd("xdg-open ~/.config/hypr/custom/
     { description = "Edit user keybinds" })
 
 hl.bind("ALT + D", hl.dsp.global("quickshell:appLauncherToggle"),
-    { release = true, description = "Toggle app launcher" })
+    { description = "Toggle app launcher" })
 
 hl.bind("ALT + SHIFT + E", hl.dsp.global("quickshell:sessionToggle"),
     { description = "Toggle session menu" })

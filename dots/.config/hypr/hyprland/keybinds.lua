@@ -97,7 +97,7 @@ hl.bind("CTRL + ALT + T",
     hl.dsp.exec_cmd(qsIsAlive .. " || ~/.config/quickshell/" .. qsConfig .. "/scripts/colors/switchwall.sh"),
     { description = "Change wallpaper (fallback)" })
 hl.bind("ALT + SHIFT + R",
-    hl.dsp.exec_cmd("killall ags agsv1 gjs ydotool qs quickshell; qs -c " .. qsConfig .. " &"),
+    hl.dsp.exec_cmd("killall -w ags agsv1 gjs ydotool qs quickshell 2>/dev/null; qs -c " .. qsConfig .. " &"),
     { description = "Restart widgets" })
 
 -- hl.bind("ALT + SHIFT + W", hl.dsp.exec_cmd("~/.config/hypr/hyprland/scripts/toggle_layout.sh"),
