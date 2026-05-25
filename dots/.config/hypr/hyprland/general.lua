@@ -294,7 +294,7 @@ hl.config({
     },
 
     debug = {
-        vfr = 1
+        vfr = true
     },
 
     cursor = {
