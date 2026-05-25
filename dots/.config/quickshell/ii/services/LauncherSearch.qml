@@ -4,8 +4,10 @@ import qs.modules.common
 import qs.modules.common.models
 import qs.modules.common.functions
 import QtQuick
+import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 Singleton {
     id: root
@@ -68,7 +70,7 @@ Singleton {
         {
             action: "wallpaper",
             execute: () => {
-                GlobalStates.wallpaperSelectorOpen = true;
+                Hyprland.dispatch(`hl.dsp.global("quickshell:wallpaperSelectorToggle")`)
             }
         },
         {
@@ -78,6 +80,9 @@ Singleton {
             }
         },
     ]
+
+    // Combined built-in and user actions
+    property var allActions: searchActions.concat(userActionScripts)
 
     property string mathResult: ""
     property bool clipboardWorkSafetyActive: {
@@ -262,7 +267,7 @@ Singleton {
                 Qt.openUrlExternally(url);
             }
         });
-        const launcherActionObjects = root.searchActions.map(action => {
+        const launcherActionObjects = root.allActions.map(action => {
             const actionString = `${Config.options.search.prefix.action}${action.action}`;
             if (actionString.startsWith(root.query) || root.query.startsWith(actionString)) {
                 return resultComp.createObject(null, {
