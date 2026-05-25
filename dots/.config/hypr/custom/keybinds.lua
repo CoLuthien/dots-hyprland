@@ -62,29 +62,16 @@ if hy3 then
     hl.bind("ALT + W", hy3.change_group("toggletab"), { description = "Change group: toggle tab" })
 end
 
--- Workspace actions (script-based, per-number bindings)
-local workspaceScript = "~/.config/hypr/hyprland/scripts/workspace_action.sh"
-
--- ALT+SHIFT + number-row: movetoworkspacesilent N
-local numberRowCodes = { 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 }
-for i, code in ipairs(numberRowCodes) do
-    hl.bind("ALT + SHIFT + code:" .. code,
-        hl.dsp.exec_cmd(workspaceScript .. " movetoworkspacesilent " .. i))
-end
--- ALT+SHIFT + keypad numbers: movetoworkspacesilent N
-local keypadCodes = { 87, 88, 89, 83, 84, 85, 79, 80, 81, 90 }
-for i, code in ipairs(keypadCodes) do
-    hl.bind("ALT + SHIFT + code:" .. code,
-        hl.dsp.exec_cmd(workspaceScript .. " movetoworkspacesilent " .. i))
+-- Workspace switching: ALT + 1..9,0 -> focus workspace N within current group of 10
+for i = 1, 10 do
+    hl.bind("ALT + " .. (i % 10), function()
+        hl.dispatch(hl.dsp.focus({ workspace = workspace_in_group(i) }))
+    end, { description = "Workspace: Focus " .. i })
 end
 
--- Switching: ALT + number-row -> workspace N
-for i, code in ipairs(numberRowCodes) do
-    hl.bind("ALT + code:" .. code,
-        hl.dsp.exec_cmd(workspaceScript .. " workspace " .. i))
-end
--- Switching: ALT + keypad numbers -> workspace N (originally `bindp` = pressed/repeating)
-for i, code in ipairs(keypadCodes) do
-    hl.bind("ALT + code:" .. code,
-        hl.dsp.exec_cmd(workspaceScript .. " workspace " .. i))
+-- Send to workspace: ALT+SHIFT + 1..9,0 -> move window to workspace N (silent)
+for i = 1, 10 do
+    hl.bind("ALT + SHIFT + " .. (i % 10), function()
+        hl.dispatch(hl.dsp.window.move({ workspace = workspace_in_group(i), follow = false }))
+    end, { description = "Window: Send to workspace " .. i })
 end
