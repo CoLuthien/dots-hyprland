@@ -1,0 +1,13 @@
+# Generated on each machine.  Never copy an environment snapshot between hosts.
+.spacemacs.env
+
+# Emacs bytecode is version-specific; compile it on the target machine if wanted.
+*.elc
+*.eln
+
+# Local editor state.
+.cache/
+auto-save-list/
+*~
+\#*\#
+.#*
