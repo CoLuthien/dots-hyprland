@@ -25,6 +25,8 @@
 ;; To back this out: remove the two garam/setup-rpc* calls from init.el and drop
 ;; the tramp-rpc entry from config/layers.el.
 
+(require 'cl-lib)
+
 (defconst garam/rpc-minimum-tramp-version "2.8.1.4"
   "Oldest Tramp `tramp-rpc' accepts.  Emacs 30.2 bundles 2.7.3.")
 
@@ -121,6 +123,29 @@ Called from `dotspacemacs/user-init', which runs before
   (add-hook 'configuration-layer-pre-load-hook
             #'garam/rpc-shadow-builtin-tramp))
 
+(defun garam/rpc-fix-download-header-separator (orig url dest)
+  "Repair the header/body separator regexp in `tramp-rpc-deploy--download-file'.
+
+Upstream 0.13.0 splits the HTTP response on the regexp \"^\\\\r?\\\\n\", but
+Emacs regexps have no \\r or \\n escapes -- a backslash before an ordinary
+character just matches that character, so it searches for a line beginning
+with an optional `r' followed by `n' and never finds the blank line.  Every
+release download therefore dies with \"Malformed HTTP response\", falls through
+to the cargo build, and fails again because a package install ships no Rust
+sources.  0.12.0 did not have this code.
+
+Rewrite only that exact literal, and only for the duration of the call, so this
+becomes a no-op the moment upstream fixes it.  Not yet reported to
+https://github.com/ArthurHeymans/emacs-tramp-rpc -- worth filing.  Drop this
+advice, and its `advice-add' in `garam/setup-rpc', once a fixed release is out."
+  (cl-letf* ((real (symbol-function 're-search-forward))
+             ((symbol-function 're-search-forward)
+              (lambda (regexp &rest args)
+                (apply real
+                       (if (equal regexp "^\\r?\\n") "^\r?\n" regexp)
+                       args))))
+    (funcall orig url dest)))
+
 (defun garam/setup-rpc ()
   "Configure tramp-rpc deployment + remote lsp hardening.
 Runs from `dotspacemacs/user-config'."
@@ -133,6 +158,11 @@ Runs from `dotspacemacs/user-config'."
     ;; local x86_64 source tree -- builder2's arch may differ, and the ELPA
     ;; install ships lisp/ only.  `download' skips the cargo build path entirely.
     (setq tramp-rpc-deploy-git-build-policy 'download))
+
+  (with-eval-after-load 'tramp-rpc-deploy
+    (advice-add 'tramp-rpc-deploy--download-file :around
+                #'garam/rpc-fix-download-header-separator
+                '((name . garam/rpc-download-header-separator))))
 
   ;; README: diff-hl misbehaves in remote dired; disable it over remote.
   (with-eval-after-load 'diff-hl
