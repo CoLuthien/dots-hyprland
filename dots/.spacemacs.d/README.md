@@ -1,9 +1,8 @@
 # Portable Linux Spacemacs configuration
 
 This directory is intended to be placed at `~/.spacemacs.d` on a Linux host.
-All configuration, the Bearded Arc theme, and the Lisp side of `tramp-rpc` are
-resolved relative to this directory. No user name or absolute home-directory
-path is required.
+All configuration and the Bearded Arc theme are resolved relative to this
+directory. No user name or absolute home-directory path is required.
 
 ## Fresh-machine setup
 
@@ -20,7 +19,10 @@ path is required.
    ```
 
 3. Put this directory at `~/.spacemacs.d` and start Emacs. Spacemacs installs
-   the declared Elisp packages on first launch.
+   the declared Elisp packages on first launch. That includes `tramp-rpc`,
+   which is fetched from GitHub with a quelpa recipe and brings in Tramp
+   (GNU ELPA) and `msgpack` (MELPA) as dependencies, so the first launch needs
+   network access and takes noticeably longer than later ones.
 4. Run `M-x garam/doctor` after the first launch. It reports optional programs
    that are not present on the new host and names the feature each one enables.
 
@@ -59,8 +61,9 @@ icons, install the all-the-icons fonts with `M-x all-the-icons-install-fonts`.
 - `config/editing.el`: indentation and LSP editing behavior
 - `config/project-sessions.el`: per-project desktop persistence
 - `config/lazygit.el`: lazygit/vterm integration
+- `config/remote.el`: TRAMP tuning shared by `/ssh:` and `/rpc:`
+- `config/rpc.el`: `tramp-rpc` bootstrap and remote LSP hardening
 - `vendor/themes/`: theme shipped with this configuration
-- `vendor/tramp-*`, `vendor/msgpack/`: vendored remote-access Lisp sources
 
 Keep `dotspacemacs/emacs-custom-settings` in `init.el`: Spacemacs rewrites that
 function whenever Customize saves settings. Reload with `SPC f e R` after

@@ -14,60 +14,129 @@
 ;; framing (self-delimiting -> an interrupted message cannot desync the stream)
 ;; and supports batched/parallel requests, so vc/dired/git stay fast.
 ;;
-;; Requirement: Tramp >= 2.8.1.4.  Emacs 30.2 bundles 2.7.3, so vendor/ ships
-;; Tramp 2.8.2.1 (GNU ELPA) + msgpack.el + tramp-rpc/lisp as portable source. The
-;; bootstrap puts them at the FRONT of `load-path' before Tramp is first loaded
-;; so the newer Tramp shadows the built-in.  To back this out: remove the two
-;; garam/setup-rpc* calls from init.el (and optionally delete vendor/).
+;; Requirement: Tramp >= 2.8.1.4 (`garam/rpc-minimum-tramp-version').  Emacs 30.2
+;; bundles 2.7.3, so a newer Tramp has to come from GNU ELPA -- which works by sitting
+;; EARLIER on `load-path' than the built-in.  tramp-rpc itself is an ordinary
+;; package (declared in `dotspacemacs-additional-packages', config/layers.el):
+;; its Package-Requires pulls in that Tramp plus msgpack, and its autoloads
+;; register the `rpc' method lazily.  The one thing package management cannot do
+;; here is win the load-order race -- that is what the bootstrap below is for.
+;;
+;; To back this out: remove the two garam/setup-rpc* calls from init.el and drop
+;; the tramp-rpc entry from config/layers.el.
+
+(defconst garam/rpc-minimum-tramp-version "2.8.1.4"
+  "Oldest Tramp `tramp-rpc' accepts.  Emacs 30.2 bundles 2.7.3.")
+
+(defun garam/rpc--elpa-tramp-directory ()
+  "Return the ELPA `tramp' install directory, or nil when it is not installed."
+  (configuration-layer/get-elpa-package-install-directory 'tramp))
+
+(defun garam/rpc--install-elpa-tramp ()
+  "Install `tramp' from GNU ELPA now and return its directory.
+Signals when the package is unavailable or the install leaves no directory."
+  (require 'package)
+  (unless package--initialized
+    (package-initialize 'noactivate))
+  ;; Refresh unconditionally rather than only when `tramp' is missing from the
+  ;; cache.  GNU ELPA serves only the current version of each package, so a
+  ;; stale `archive-contents' names a tarball that has already been superseded
+  ;; and the download 404s.  This path runs only when ELPA Tramp is absent
+  ;; altogether, so the cost is paid once.
+  (package-refresh-contents)
+  ;; Install the archive descriptor, not the bare symbol: `package-install'
+  ;; given a symbol asks for "any version", sees the built-in 2.7.3 and reports
+  ;; the package as already installed without downloading anything.
+  (let ((desc (cadr (assq 'tramp package-archive-contents)))
+        ;; Take tramp-archive's handlers out of the way for the untar.  The
+        ;; ELPA Tramp tarball ships test fixtures named foo.iso/, foo.zip and
+        ;; foo.tar.gz; `tramp-archive-autoload-file-name-handler' claims those
+        ;; names and rebinds `default-directory' to `temporary-file-directory'
+        ;; (tramp-archive.el:381), so the `expand-file-name' in
+        ;; `package-untar-buffer' resolves them under /tmp and the "everything
+        ;; extracts into DIR" check fails with "does not untar cleanly".
+        ;; Let-bound, so the handlers are back in place afterwards.
+        (file-name-handler-alist
+         (rassq-delete-all
+          'tramp-archive-file-name-handler
+          (rassq-delete-all
+           'tramp-archive-autoload-file-name-handler
+           (copy-sequence file-name-handler-alist)))))
+    (unless desc
+      (user-error "GNU ELPA has no `tramp' package"))
+    (package-install desc 'dont-select)
+    (or (garam/rpc--elpa-tramp-directory)
+        (user-error "ELPA Tramp installed but its directory was not found"))))
+
+(defun garam/rpc-shadow-builtin-tramp ()
+  "Put the ELPA Tramp ahead of Emacs' built-in one on `load-path'.
+
+package.el normally arranges this by itself, in `package-activate-all', which
+Emacs 27+ runs before init.el -- early enough that nothing can `require' the
+built-in Tramp first.  Spacemacs disables that (`package-enable-at-startup' is
+nil in ~/.emacs.d/early-init.el) and activates packages itself, in
+`configuration-layer//configure-packages', which is far too late.
+
+So this runs from `configuration-layer-pre-load-hook' instead: the earliest
+point where `package-user-dir' is already set (by
+`configuration-layer/initialize') yet no layer file or package has been loaded,
+so nothing has pulled in Tramp yet.  Spacemacs installs declared packages later
+in the same function, so on a fresh machine Tramp is fetched here rather than
+losing the race and costing a restart.  Any failure leaves the stock /ssh:
+setup untouched instead of breaking startup."
+  (condition-case err
+      (cond
+       ((version< emacs-version "30.1")
+        (display-warning
+         'garam
+         (format "tramp-rpc disabled: Emacs %s is older than 30.1; /ssh: remains available"
+                 emacs-version)
+         :warning))
+       ((and (featurep 'tramp)
+             (boundp 'tramp-version)
+             (version< tramp-version garam/rpc-minimum-tramp-version))
+        (display-warning
+         'garam
+         (format "Built-in Tramp %s was already loaded; /rpc: unavailable this session"
+                 tramp-version)
+         :warning))
+       (t
+        ;; `directory-file-name' to match the convention of the other
+        ;; `load-path' entries, so package.el cannot add a second copy later.
+        (let ((dir (directory-file-name
+                    (or (garam/rpc--elpa-tramp-directory)
+                        (garam/rpc--install-elpa-tramp)))))
+          (add-to-list 'load-path dir)
+          (message "tramp-rpc: shadowing built-in Tramp with %s" dir))))
+    (error
+     (display-warning
+      'garam
+      (format "ELPA Tramp shadowing failed: %S -- /ssh: unaffected" err)
+      :error))))
 
 (defun garam/setup-rpc-bootstrap ()
-  "Load the vendored Tramp 2.8.2.1 + msgpack + tramp-rpc stack, early.
-
-Must run BEFORE Tramp is first loaded so the vendored Tramp shadows the
-built-in 2.7.3 (tramp-rpc requires >= 2.8.1.4).  Wired into
-`dotspacemacs/user-init', the earliest Spacemacs hook.  Defensive: if the
-built-in Tramp is already loaded, or anything else fails, it warns and
-leaves the stock /ssh: setup untouched instead of breaking startup."
-  (if (version< emacs-version "30.1")
-      (display-warning
-       'garam
-       (format "tramp-rpc disabled: Emacs %s is older than 30.1; /ssh: remains available"
-               emacs-version)
-       :warning)
-    (condition-case err
-        (progn
-          (when (and (featurep 'tramp)
-                     (boundp 'tramp-version)
-                     (version< tramp-version "2.8.1.4"))
-            (user-error
-             "Built-in Tramp %s already loaded; run garam/setup-rpc-bootstrap earlier"
-             tramp-version))
-          (dolist (d '("tramp-2.8.2.1" "msgpack" "tramp-rpc"))
-            (add-to-list 'load-path (expand-file-name d garam/vendor-directory)))
-          (require 'tramp)
-          (unless (version<= "2.8.1.4" tramp-version)
-            (user-error "Vendored Tramp not picked up (loaded %s)" tramp-version))
-          (require 'tramp-rpc)
-          (message "tramp-rpc: loaded (Tramp %s, rpc method %s)"
-                   tramp-version
-                   (if (assoc "rpc" tramp-methods) "ready" "MISSING")))
-      (error
-       (display-warning 'garam
-                        (format "tramp-rpc bootstrap failed: %S -- /ssh: unaffected" err)
-                        :error)))))
+  "Schedule `garam/rpc-shadow-builtin-tramp' on the first Spacemacs load hook.
+Called from `dotspacemacs/user-init', which runs before
+`configuration-layer/load' and therefore before that hook fires."
+  (add-hook 'configuration-layer-pre-load-hook
+            #'garam/rpc-shadow-builtin-tramp))
 
 (defun garam/setup-rpc ()
   "Configure tramp-rpc deployment + remote lsp hardening.
 Runs from `dotspacemacs/user-config'."
-  (when (featurep 'tramp-rpc)
+  ;; tramp-rpc is autoloaded, so it is NOT loaded yet at user-config time -- the
+  ;; 262K body arrives on the first /rpc: access.  Defer anything that touches
+  ;; its variables rather than testing `featurep', which would silently skip.
+  (with-eval-after-load 'tramp-rpc
     ;; Obtain the server binary by DOWNLOADING the prebuilt musl release asset
     ;; matching the *remote* arch (then scp it over), rather than building the
-    ;; local x86_64 source tree -- builder2's arch may differ, and vendor/ ships
-    ;; lisp/ only.  `download' skips the cargo build path entirely.
-    (setq tramp-rpc-deploy-git-build-policy 'download)
-    ;; README: diff-hl misbehaves in remote dired; disable it over remote.
-    (with-eval-after-load 'diff-hl
-      (setq diff-hl-disable-on-remote t)))
+    ;; local x86_64 source tree -- builder2's arch may differ, and the ELPA
+    ;; install ships lisp/ only.  `download' skips the cargo build path entirely.
+    (setq tramp-rpc-deploy-git-build-policy 'download))
+
+  ;; README: diff-hl misbehaves in remote dired; disable it over remote.
+  (with-eval-after-load 'diff-hl
+    (setq diff-hl-disable-on-remote t))
 
   ;; --- Remote lsp hardening (method-neutral: /rpc: and /ssh: alike) --------
   ;; A remote clangd freezes Emacs not because it can't background-index, but

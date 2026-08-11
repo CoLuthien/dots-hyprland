@@ -40,8 +40,9 @@
   ;; Spacemacs checkout installed under `user-emacs-directory'.
   (add-to-list 'custom-theme-load-path
                (expand-file-name "themes/" garam/vendor-directory))
-  ;; Load the vendored Tramp 2.8.2.1 + tramp-rpc stack here, before any layer
-  ;; can pull in the built-in Tramp 2.7.3 (which tramp-rpc would reject).
+  ;; Arrange for the ELPA Tramp to shadow the built-in 2.7.3 before any layer
+  ;; can pull the latter in (tramp-rpc would reject it).  Registers a hook; see
+  ;; `garam/rpc-shadow-builtin-tramp' for why it cannot act right here.
   (garam/setup-rpc-bootstrap))
 
 (defun dotspacemacs/user-config ()

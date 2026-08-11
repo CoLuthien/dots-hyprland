@@ -67,7 +67,23 @@ This function should only modify configuration layer settings."
    ;; `dotspacemacs/user-config'. To use a local version of a package, use the
    ;; `:location' property: '(your-package :location "~/path/to/your-package/")
    ;; Also include the dependencies as they will not be resolved automatically.
-   dotspacemacs-additional-packages '(vterm)
+   ;; `tramp-rpc' is on neither GNU ELPA nor MELPA, so it is declared with a
+   ;; quelpa recipe against upstream.  Its `Package-Requires' header --
+   ;; ((emacs "30.1") (msgpack "0.1.1") (tramp "2.8.1.4")) -- resolves `msgpack'
+   ;; from MELPA and `tramp' from GNU ELPA on its own, so neither is listed
+   ;; here.  The tramp constraint is what matters: asking for >= 2.8.1.4 makes
+   ;; package.el install the ELPA Tramp rather than accept the built-in 2.7.3.
+   ;;
+   ;; Loading is fully lazy -- `tramp-rpc-autoloads.el' registers the `rpc'
+   ;; method and the foreign-handler predicate, and the 262K body arrives on the
+   ;; first /rpc: access.  `config/rpc.el' covers the one thing autoloads cannot:
+   ;; getting the ELPA Tramp onto `load-path' before anything requires Tramp.
+   dotspacemacs-additional-packages
+   '(vterm
+     (tramp-rpc :location (recipe
+                           :fetcher github
+                           :repo "ArthurHeymans/emacs-tramp-rpc"
+                           :files ("lisp/*.el"))))
 
    ;; A list of packages that cannot be updated.
    dotspacemacs-frozen-packages '()
