@@ -308,6 +308,11 @@ hl.config({
 	},
 
 	plugin = {
+		hyprexpo = {
+			columns = 3,
+			bg_col = "rgb(000000)",
+			workspace_method = "first 1", -- [center/first] [workspace] e.g. first 1 or center m+1
+		},
 		hy3 = {
 			tab_first_window = true,
 			tabs = {
