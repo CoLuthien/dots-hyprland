@@ -30,7 +30,6 @@
                 "remote"
                 "rpc"
                 "python"
-                "project-sessions"
                 "lazygit"))
   (garam/load-spacemacs-config file))
 
@@ -53,7 +52,6 @@
   (garam/setup-remote)
   (garam/setup-rpc)
   (garam/setup-python)
-  (garam/setup-project-sessions)
   (garam/setup-lazygit)
   (garam/report-portability-status))
 

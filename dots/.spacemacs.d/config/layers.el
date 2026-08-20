@@ -34,6 +34,12 @@ This function should only modify configuration layer settings."
      (python :variables python-backend 'lsp)
      javascript
      markdown
+     yaml
+     ;; `docker' provides `dockerfile-mode'.  Emacs 30 ships
+     ;; `dockerfile-ts-mode', but it registers no `auto-mode-alist' entry and
+     ;; needs a `dockerfile' tree-sitter grammar that is not installed here, so
+     ;; Dockerfiles land in `fundamental-mode' without this layer.
+     docker
      ;; ----------------------------------------------------------------
      ;; Example of useful layers you may want to use right away.
      ;; Uncomment some layer names and press `SPC f e R' (Vim style) or

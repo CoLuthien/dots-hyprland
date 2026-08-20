@@ -59,7 +59,6 @@ icons, install the all-the-icons fonts with `M-x all-the-icons-install-fonts`.
 - `config/spacemacs.el`: standard `dotspacemacs/init` startup settings
 - `config/keybindings.el`: leader keys and Evil mappings
 - `config/editing.el`: indentation and LSP editing behavior
-- `config/project-sessions.el`: per-project desktop persistence
 - `config/lazygit.el`: lazygit/vterm integration
 - `config/remote.el`: TRAMP tuning shared by `/ssh:` and `/rpc:`
 - `config/rpc.el`: `tramp-rpc` bootstrap and remote LSP hardening
