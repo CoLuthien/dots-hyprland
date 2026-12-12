@@ -42,7 +42,7 @@ hl.config({
 		workspace_swipe_cancel_ratio = 0.2,
 		workspace_swipe_min_speed_to_force = 5,
 		workspace_swipe_direction_lock = true,
-		workspace_swipe_direction_lock_threshold = 10,
+		workspace_swipe_direction_lock_threshold = 4,
 		workspace_swipe_create_new = true,
 	},
 	general = {
@@ -96,7 +96,7 @@ hl.config({
 			enabled = true,
 			range = 20,
 			offset = { 0, 2 },
-			render_power = 10,
+			render_power = 4,
 			color = "rgba(00000020)",
 		},
 		-- Dim
