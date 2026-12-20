@@ -197,8 +197,8 @@ Tips:
 
 
 # Actual packages
-## illogical-impulse-quickshell-git
-- Pinned commit.
+## illogical-impulse-quickshell
+- Official `extra/quickshell` package.
 - Also with extra dependencies (mainly Qt things) needed by the illogical-impulse Quickshell config.
 
 Extra dependencies.

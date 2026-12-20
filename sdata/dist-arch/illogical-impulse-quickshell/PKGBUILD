@@ -1,5 +1,4 @@
-# Uses the official Arch `extra/quickshell` package instead of building
-# a pinned git commit (see ../illogical-impulse-quickshell-git, kept only to ease upstream syncs).
+# Uses the official Arch `extra/quickshell` package instead of building a pinned git commit.
 
 groups=(illogical-impulse)
 _prefix='illogical-impulse'
